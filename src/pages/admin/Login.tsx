@@ -6,11 +6,13 @@ import { Button, Logo, TextInput, ThemeToggle } from '../../components/ui';
 import { useAuth } from '../../hooks/auth';
 import { ApiError } from '../../lib/api';
 import { useDocumentTitle } from '../../hooks/data';
+import { usePageMeta } from '../../hooks/seo';
 // El login se carga aparte del panel: necesita sus propios estilos aunque se entre directo a /admin/login.
 import '../../styles/admin.css';
 
 export default function Login() {
   useDocumentTitle('Acceso del equipo');
+  usePageMeta({ noindex: true });
   const { user, login, loading } = useAuth();
   const nav = useNavigate();
   const loc = useLocation() as { state?: { from?: string; reason?: string } };

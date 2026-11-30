@@ -5,6 +5,7 @@ import { Button, ErrorState, Skeleton, StatusBadge, TextInput, btnClass } from '
 import { ApiError, api } from '../../lib/api';
 import { duration, money, relativeFromNow } from '../../lib/format';
 import { useDocumentTitle } from '../../hooks/data';
+import { usePageMeta } from '../../hooks/seo';
 import { useToast } from '../../hooks/toast';
 import type { PublicReservation } from '../../lib/types';
 import { recallReservation, rememberReservation } from './reservationMemory';
@@ -20,6 +21,7 @@ export default function ReservationTicket() {
   const [r, setR] = useState<PublicReservation | null>(loc.state?.reservation ?? null);
   const [error, setError] = useState<unknown>(null);
   useDocumentTitle(`Reserva ${code}`);
+  usePageMeta({ title: 'Mi reserva', noindex: true });
 
   useEffect(() => {
     if (r || !phone) return;
@@ -214,6 +216,7 @@ function Ticket({
 /** Consulta de reserva por código + teléfono (/mi-reserva). */
 export function Lookup({ initialCode = '' }: { initialCode?: string }) {
   useDocumentTitle('Consultar mi reserva');
+  usePageMeta({ title: 'Consultar mi reserva', noindex: true });
   const remembered = recallReservation();
   const [code, setCode] = useState(initialCode || remembered?.code || '');
   const [phone, setPhone] = useState(remembered?.phone ?? '');

@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /reserva/
+Disallow: /mi-reserva
+Disallow: /api/
+
+Sitemap: https://www.avolarmzl.com/sitemap.xml

@@ -5,10 +5,15 @@ import { ConsoleCard } from '../../components/ConsoleCard';
 import { Empty, ErrorState, Skeleton, btnClass } from '../../components/ui';
 import { api } from '../../lib/api';
 import { useDocumentTitle, useSettings } from '../../hooks/data';
+import { usePageMeta } from '../../hooks/seo';
 import type { GameConsole } from '../../lib/types';
 
 export default function Consoles() {
   useDocumentTitle('Reservar consola');
+  usePageMeta({
+    title: 'Reservar consola',
+    description: 'Reserva una consola para jugar en A volar, Manizales. Mira el precio por hora, elige día y horario y aparta con un anticipo. Sin registro.',
+  });
   const { data: s } = useSettings();
   const q = useQuery({
     queryKey: ['public-consoles'],

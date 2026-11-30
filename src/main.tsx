@@ -7,6 +7,7 @@ import { ToastProvider } from './hooks/toast';
 import { AuthProvider } from './hooks/auth';
 import { PublicLayout } from './components/layout/PublicLayout';
 import { ApiError } from './lib/api';
+import { usePageMeta } from './hooks/seo';
 import Home from './pages/public/Home';
 import './styles/tokens.css';
 import './styles/base.css';
@@ -46,6 +47,7 @@ function Fallback() {
 }
 
 function NotFound() {
+  usePageMeta({ noindex: true });
   return (
     <div className="container page-head" style={{ textAlign: 'center' }}>
       <p className="eyebrow">Error 404</p>

@@ -7,11 +7,14 @@ import { ProductCard } from '../../components/ProductCard';
 import { btnClass, Skeleton } from '../../components/ui';
 import { api } from '../../lib/api';
 import { useDocumentTitle, useSettings } from '../../hooks/data';
+import { storeJsonLd, useJsonLd, usePageMeta } from '../../hooks/seo';
 import type { GameConsole, Product } from '../../lib/types';
 
 export default function Home() {
   useDocumentTitle(undefined);
   const { data: s } = useSettings();
+  usePageMeta();
+  useJsonLd('store', s ? storeJsonLd(s) : null);
   const consoles = useQuery({
     queryKey: ['public-consoles'],
     queryFn: () => api.get<{ consoles: GameConsole[] }>('/public/consoles').then((r) => r.consoles),

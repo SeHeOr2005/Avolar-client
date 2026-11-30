@@ -7,6 +7,7 @@ import { Empty, ErrorState, Skeleton, btnClass } from '../../components/ui';
 import { ApiError, api } from '../../lib/api';
 import { money, waLink } from '../../lib/format';
 import { useDocumentTitle, useSettings } from '../../hooks/data';
+import { SITE_URL, useJsonLd, usePageMeta } from '../../hooks/seo';
 import type { Product } from '../../lib/types';
 
 const TONE: Record<string, string> = { AVAILABLE: 'ok', LOW_STOCK: 'warn', OUT_OF_STOCK: 'danger', INACTIVE: 'muted' };
@@ -20,6 +21,34 @@ export default function ProductDetail() {
   });
   const p = q.data?.product;
   useDocumentTitle(p?.name ?? 'Producto');
+  usePageMeta({
+    title: p?.name,
+    description: p ? `${p.name} en A volar, Manizales. ${p.description ?? ''} ${p.availabilityLabel}.` : null,
+    image: p?.images[0]?.url,
+    noindex: q.isError,
+  });
+  useJsonLd(
+    'product',
+    p
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'Product',
+          name: p.name,
+          ...(p.description ? { description: p.description } : {}),
+          ...(p.images.length ? { image: p.images.map((i) => i.url) } : {}),
+          category: p.category.name,
+          brand: { '@type': 'Brand', name: 'Avolar' },
+          offers: {
+            '@type': 'Offer',
+            url: `${SITE_URL}/catalogo/${p.slug}`,
+            price: p.price,
+            priceCurrency: s?.currency ?? 'COP',
+            availability: p.totalStock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+            seller: { '@id': `${SITE_URL}/#tienda` },
+          },
+        }
+      : null,
+  );
 
   const [img, setImg] = useState(0);
   const [size, setSize] = useState<string | null>(null);

@@ -10,6 +10,7 @@ import { Link, NavLink } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import { ErrorState, Skeleton } from '../../components/ui';
 import { useDocumentTitle, useSettings } from '../../hooks/data';
+import { usePageMeta } from '../../hooks/seo';
 import { duration } from '../../lib/format';
 import type { PublicSettings } from '../../lib/types';
 
@@ -18,6 +19,7 @@ const VERSION_LABEL = '26 de noviembre de 2026';
 
 function LegalShell({ title, intro, children }: { title: string; intro: string; children: (s: PublicSettings) => ReactNode }) {
   useDocumentTitle(title);
+  usePageMeta({ title, description: intro });
   const { data: s, isLoading, isError, error, refetch } = useSettings();
   return (
     <div className="container legal">

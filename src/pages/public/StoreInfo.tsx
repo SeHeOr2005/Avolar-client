@@ -2,11 +2,19 @@ import { Link } from 'react-router-dom';
 import { Camera as Instagram, Clock, Globe as Facebook, Mail, MapPin, MessageCircle, Music2, Phone } from 'lucide-react';
 import { ErrorState, Skeleton, btnClass } from '../../components/ui';
 import { useDocumentTitle, useSettings } from '../../hooks/data';
+import { storeJsonLd, useJsonLd, usePageMeta } from '../../hooks/seo';
 import { calendar, hhmm, todayInZone, waLink, WEEKDAYS } from '../../lib/format';
 
 export function StoreInfo() {
   useDocumentTitle('La tienda');
   const { data: s, isLoading, isError, error, refetch } = useSettings();
+  usePageMeta({
+    title: 'La tienda',
+    description: s
+      ? `Visita A volar Smoke Shop${s.address ? ` en ${s.address}` : ''}${s.city ? `, ${s.city.replace(/\.$/, '')}` : ''}. Horarios, cómo llegar, medios de pago y redes.`
+      : null,
+  });
+  useJsonLd('store', s ? storeJsonLd(s) : null);
   if (isLoading) return <div className="container page-head"><Skeleton h={400} r={26} /></div>;
   if (isError || !s) return <div className="container page-head"><ErrorState error={error} onRetry={() => refetch()} /></div>;
   const today = calendar(todayInZone(s.timezone)).weekday;
@@ -90,6 +98,10 @@ export function StoreInfo() {
 export function Contact() {
   useDocumentTitle('Contacto');
   const { data: s, isLoading } = useSettings();
+  usePageMeta({
+    title: 'Contacto',
+    description: 'Escríbele a A volar Smoke Shop en Manizales por WhatsApp o redes: reservas de consolas, ropa y preguntas.',
+  });
   if (isLoading || !s) return <div className="container page-head"><Skeleton h={300} r={26} /></div>;
   const wa = waLink(s.whatsappNumber, `Hola ${s.businessName}, quisiera más información.`);
   const tiles = [

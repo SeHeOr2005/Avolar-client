@@ -6,10 +6,15 @@ import { ProductCard } from '../../components/ProductCard';
 import { Button, Empty, ErrorState, Skeleton } from '../../components/ui';
 import { api, qs } from '../../lib/api';
 import { useDocumentTitle, useSettings } from '../../hooks/data';
+import { usePageMeta } from '../../hooks/seo';
 import type { Category, Pagination, Product } from '../../lib/types';
 
 export default function Catalog() {
   useDocumentTitle('Catálogo de ropa');
+  usePageMeta({
+    title: 'Ropa Avolar',
+    description: 'Catálogo de ropa de A volar Smoke Shop en Manizales: tallas, colores, precios y disponibilidad. Pregunta por WhatsApp y pasa por la tienda.',
+  });
   const { data: s } = useSettings();
   const [params, setParams] = useSearchParams();
   const category = params.get('categoria') ?? '';

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { usePageMeta } from '../../hooks/seo';
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   CalendarClock,
@@ -38,6 +39,7 @@ export const ADMIN_NAV = [
 ];
 
 export function AdminLayout() {
+  usePageMeta({ noindex: true });
   const { user, loading, logout, can } = useAuth();
   const [open, setOpen] = useState(false);
   const loc = useLocation();

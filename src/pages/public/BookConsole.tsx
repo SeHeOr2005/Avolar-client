@@ -6,6 +6,7 @@ import { Button, Empty, ErrorState, Skeleton, TextArea, TextInput } from '../../
 import { ApiError, api } from '../../lib/api';
 import { calendar, duration, hhmm, money, todayInZone, WEEKDAYS_SHORT } from '../../lib/format';
 import { useDocumentTitle, useSettings } from '../../hooks/data';
+import { usePageMeta } from '../../hooks/seo';
 import { useToast } from '../../hooks/toast';
 import type { Availability, GameConsole, PublicReservation } from '../../lib/types';
 import { rememberReservation } from './reservationMemory';
@@ -24,6 +25,14 @@ export default function BookConsole() {
   });
   const c = consoleQ.data;
   useDocumentTitle(c ? `Reservar ${c.name}` : 'Reservar');
+  usePageMeta({
+    title: c ? `Reservar ${c.name}` : 'Reservar',
+    description: c
+      ? `Juega ${c.name} en A volar, Manizales. ${c.description ?? ''} Elige día y horario y reserva en minutos.`
+      : null,
+    image: c?.images[0]?.url,
+    noindex: consoleQ.isError,
+  });
 
   const zone = s?.timezone ?? 'America/Bogota';
   const days = useMemo(() => {

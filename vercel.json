@@ -9,6 +9,10 @@
       "destination": "https://avolar-api.onrender.com/api/:path*"
     },
     {
+      "source": "/sitemap.xml",
+      "destination": "https://avolar-api.onrender.com/api/public/sitemap.xml"
+    },
+    {
       "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
