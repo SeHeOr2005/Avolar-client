@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Banknote, HandCoins, Lock, Minus, PencilLine, Plus, Printer, ScanBarcode, ShoppingCart, Trash2, Unlock, Wallet } from 'lucide-react';
+import { Banknote, HandCoins, LayoutGrid, Lock, Minus, PencilLine, Plus, Printer, ScanBarcode, Search, ShoppingCart, Trash2, Unlock, Wallet } from 'lucide-react';
 import { PageTitle } from '../../components/layout/AdminLayout';
 import { Button, ErrorState, Modal, Skeleton, TextArea, TextInput } from '../../components/ui';
 import { ApiError, api, qs } from '../../lib/api';
@@ -109,6 +109,7 @@ function Register({ session }: { session: OpenSession }) {
   const [freeLines, setFreeLines] = useState<FreeLine[]>([]);
   /** null = cerrado; string = abierto con esa descripción sugerida. */
   const [freeOpen, setFreeOpen] = useState<string | null>(null);
+  const [browsing, setBrowsing] = useState(false);
   const canFree = can('pos.free_sale');
   // Fiado: cliente y abono en el momento (opcional).
   const [customer, setCustomer] = useState<ShopCustomer | null>(null);
@@ -122,7 +123,7 @@ function Register({ session }: { session: OpenSession }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = document.activeElement as HTMLElement | null;
-      if (done || closing || paying || freeOpen !== null || !scanRef.current) return;
+      if (done || closing || paying || browsing || freeOpen !== null || !scanRef.current) return;
       if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable)) return;
       if (e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return;
       e.preventDefault();
@@ -131,7 +132,7 @@ function Register({ session }: { session: OpenSession }) {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [done, closing, paying, freeOpen]);
+  }, [done, closing, paying, browsing, freeOpen]);
 
   const search = useQuery({
     queryKey: ['pos-search', scan],
@@ -142,7 +143,7 @@ function Register({ session }: { session: OpenSession }) {
   });
 
   const add = useCallback(
-    (p: ShopProduct) => {
+    (p: ShopProduct, opts: { stay?: boolean } = {}) => {
       if (!p.isActive) {
         beep('error');
         return toast.error(`"${p.name}" está desactivado.`);
@@ -161,7 +162,8 @@ function Register({ session }: { session: OpenSession }) {
       });
       setScan('');
       setNotFound(null);
-      focusScan();
+      // Desde el buscador por categorías el foco se queda en la ventana (para seguir agregando).
+      if (!opts.stay) focusScan();
     },
     [focusScan, toast],
   );
@@ -293,13 +295,16 @@ function Register({ session }: { session: OpenSession }) {
               autoFocus
             />
           </form>
-          {canFree && (
-            <div>
+          <div className="row" style={{ '--gap': '6px' } as React.CSSProperties}>
+            <Button size="sm" variant="ghost" icon={<LayoutGrid aria-hidden />} onClick={() => setBrowsing(true)}>
+              Ver categorías
+            </Button>
+            {canFree && (
               <Button size="sm" variant="ghost" icon={<PencilLine aria-hidden />} onClick={() => setFreeOpen('')}>
                 Registrar venta libre
               </Button>
-            </div>
-          )}
+            )}
+          </div>
           {notFound && (
             <div className="alert alert--warn" role="alert">
               <div>
@@ -517,6 +522,17 @@ function Register({ session }: { session: OpenSession }) {
         />
       )}
       {closing && <CloseRegister session={session} currency={currency} onClose={() => setClosing(false)} />}
+      {browsing && (
+        <CategoryBrowser
+          currency={currency}
+          inCart={(id) => cart.find((l) => l.product.id === id)?.qty ?? 0}
+          onAdd={(p) => add(p, { stay: true })}
+          onClose={() => {
+            setBrowsing(false);
+            focusScan();
+          }}
+        />
+      )}
       {freeOpen !== null && (
         <FreeItemModal
           initial={freeOpen}
@@ -546,6 +562,134 @@ function Register({ session }: { session: OpenSession }) {
         />
       )}
     </>
+  );
+}
+
+interface BrowseCategory {
+  key: string;
+  label: string;
+  count: number;
+}
+
+/**
+ * Buscar productos por categoría cuando no se sabe el nombre ni se tiene el código:
+ * se elige la categoría, se ven sus productos con precio y stock, y se tocan para agregarlos.
+ */
+function CategoryBrowser({
+  currency,
+  inCart,
+  onAdd,
+  onClose,
+}: {
+  currency: string;
+  inCart: (productId: string) => number;
+  onAdd: (p: ShopProduct) => void;
+  onClose: () => void;
+}) {
+  const [category, setCategory] = useState<BrowseCategory | null>(null);
+  const [filter, setFilter] = useState('');
+  const cats = useQuery({
+    queryKey: ['pos-categories'],
+    queryFn: () => api.get<{ browse: BrowseCategory[] }>('/admin/pos/categories').then((r) => r.browse),
+    staleTime: 30_000,
+  });
+  const products = useQuery({
+    queryKey: ['pos-category-products', category?.key],
+    enabled: Boolean(category),
+    queryFn: () =>
+      api.get<{ products: ShopProduct[] }>(`/admin/pos/products${qs({ category: category!.key, status: 'active', pageSize: 200 })}`).then((r) => r.products),
+    staleTime: 10_000,
+  });
+  const term = filter.trim().toLowerCase();
+  const list = (products.data ?? []).filter((p) => !term || p.name.toLowerCase().includes(term));
+
+  return (
+    <Modal
+      wide
+      title={category ? category.label : 'Categorías'}
+      onClose={onClose}
+      footer={
+        <>
+          {category && (
+            <Button variant="ghost" onClick={() => (setCategory(null), setFilter(''))}>
+              Todas las categorías
+            </Button>
+          )}
+          <Button variant="primary" onClick={onClose}>
+            Listo
+          </Button>
+        </>
+      }
+    >
+      {!category ? (
+        cats.isLoading ? (
+          <Skeleton h={160} />
+        ) : cats.isError ? (
+          <ErrorState error={cats.error} onRetry={() => cats.refetch()} />
+        ) : !cats.data?.length ? (
+          <p className="small muted">Aún no hay productos activos en el inventario.</p>
+        ) : (
+          <div className="cat-grid" role="list" aria-label="Categorías">
+            {cats.data.map((c) => (
+              <button key={c.key} type="button" role="listitem" className="cat-tile" onClick={() => setCategory(c)}>
+                <strong>{c.label}</strong>
+                <span className="tiny muted">
+                  {c.count} producto{c.count === 1 ? '' : 's'}
+                </span>
+              </button>
+            ))}
+          </div>
+        )
+      ) : (
+        <div className="stack" style={{ '--gap': '10px' } as React.CSSProperties}>
+          <label className="field">
+            <span className="sr-only">Filtrar en {category.label}</span>
+            <span style={{ position: 'relative' }}>
+              <Search size={18} style={{ position: 'absolute', left: 12, top: 13, color: 'var(--ink-faint)' }} aria-hidden />
+              <input
+                className="input"
+                style={{ paddingLeft: 38 }}
+                placeholder={`Filtrar en ${category.label}…`}
+                value={filter}
+                onChange={(e) => setFilter(e.target.value)}
+                autoComplete="off"
+              />
+            </span>
+          </label>
+          {products.isLoading ? (
+            <Skeleton h={160} />
+          ) : products.isError ? (
+            <ErrorState error={products.error} onRetry={() => products.refetch()} />
+          ) : !list.length ? (
+            <p className="small muted">{term ? 'Ningún producto con ese nombre en esta categoría.' : 'No hay productos activos en esta categoría.'}</p>
+          ) : (
+            <ul className="pos-results cat-products" aria-label={`Productos de ${category.label}`}>
+              {list.map((p) => {
+                const qty = inCart(p.id);
+                return (
+                  <li key={p.id}>
+                    <button type="button" onClick={() => onAdd(p)} disabled={p.stock === 0 || qty >= p.stock}>
+                      <span className="stack" style={{ '--gap': '2px' } as React.CSSProperties}>
+                        <strong>{p.name}</strong>
+                        <span className="tiny muted mono">{p.barcode}</span>
+                      </span>
+                      <span className="stack" style={{ '--gap': '0', textAlign: 'right' } as React.CSSProperties}>
+                        <strong>{money(p.price, currency)}</strong>
+                        <span className={`tiny ${p.stock === 0 ? '' : 'muted'}`} style={p.stock === 0 ? { color: 'var(--danger)' } : undefined}>
+                          {p.stock === 0 ? 'Agotado' : `${p.stock} en stock`}
+                          {qty > 0 && ` · ${qty} en la venta`}
+                        </span>
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          <p className="tiny muted">Toca un producto para agregarlo a la venta. Puedes agregar varios antes de cerrar.</p>
+        </div>
+      )}
+    </Modal>
   );
 }
 

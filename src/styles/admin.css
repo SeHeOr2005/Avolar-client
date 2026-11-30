@@ -1077,3 +1077,38 @@ a.stat {
 .money-table .table-wrap {
   margin-top: 8px;
 }
+
+/* Caja: buscar por categorías */
+.cat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+.cat-tile {
+  display: grid;
+  gap: 4px;
+  text-align: left;
+  padding: 14px;
+  min-height: 72px;
+  border-radius: var(--radius-sm);
+  border: var(--card-border);
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: transform 140ms var(--ease-out), border-color 160ms ease, background-color 160ms ease;
+}
+.cat-tile:hover {
+  border-color: var(--brand);
+}
+.cat-tile:active {
+  transform: scale(0.97);
+}
+:root[data-theme='night'] .cat-tile {
+  background: var(--surface-2);
+  border-color: var(--line);
+}
+.cat-products {
+  max-height: 52vh;
+  overflow: auto;
+}
