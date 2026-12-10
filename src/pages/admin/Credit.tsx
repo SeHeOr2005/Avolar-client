@@ -38,6 +38,7 @@ function waLink(c: ShopCustomer, currency: string, store: string) {
 export default function CreditPage({ embedded = false }: { embedded?: boolean }) {
   const { data: s } = useSettings();
   const currency = s?.currency ?? 'COP';
+  const store = s?.businessName ?? 'AVOLAR';
   const [search, setSearch] = useState('');
   const [q, setQ] = useState('');
   const [status, setStatus] = useState<'debt' | 'all'>('debt');
@@ -152,16 +153,43 @@ export default function CreditPage({ embedded = false }: { embedded?: boolean })
                   <td className="small">{c.lastPaymentAt ? dateTime(c.lastPaymentAt) : <span className="muted">—</span>}</td>
                   <td className="num">
                     {c.balance > 0 && (
-                      <Button
-                        size="sm"
-                        icon={<HandCoins aria-hidden />}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setPaying(c);
-                        }}
-                      >
-                        Abonar
-                      </Button>
+                      <div className="row credit-actions">
+                        {(() => {
+                          const wa = waLink(c, currency, store);
+                          return wa ? (
+                            <a
+                              className="btn btn--whatsapp btn--sm btn--icon"
+                              href={wa}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label={`Recordarle a ${c.name} por WhatsApp`}
+                              title="Recordar por WhatsApp"
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              <MessageCircle aria-hidden />
+                            </a>
+                          ) : (
+                            <span
+                              className="btn btn--ghost btn--sm btn--icon credit-actions__nowa"
+                              role="img"
+                              aria-label="Sin celular para WhatsApp"
+                              title="Agrega su celular (en su estado de cuenta → Editar datos) para recordarle por WhatsApp"
+                            >
+                              <MessageCircle aria-hidden />
+                            </span>
+                          );
+                        })()}
+                        <Button
+                          size="sm"
+                          icon={<HandCoins aria-hidden />}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setPaying(c);
+                          }}
+                        >
+                          Abonar
+                        </Button>
+                      </div>
                     )}
                   </td>
                 </tr>
@@ -188,7 +216,7 @@ export default function CreditPage({ embedded = false }: { embedded?: boolean })
         </div>
       )}
 
-      {open && <CustomerModal id={open} currency={currency} store={s?.businessName ?? 'AVOLAR'} onClose={() => setOpen(null)} onPay={(c) => setPaying(c)} />}
+      {open && <CustomerModal id={open} currency={currency} store={store} onClose={() => setOpen(null)} onPay={(c) => setPaying(c)} />}
       {paying !== undefined && <PaymentModal customer={paying} currency={currency} onClose={() => setPaying(undefined)} />}
     </>
   );

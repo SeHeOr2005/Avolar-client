@@ -1112,3 +1112,18 @@ a.stat {
   max-height: 52vh;
   overflow: auto;
 }
+
+/* Fiados: recordar por WhatsApp desde la lista */
+.credit-actions {
+  --gap: 6px;
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+}
+.credit-actions .btn--icon {
+  width: 36px;
+  min-height: 36px;
+}
+.credit-actions__nowa {
+  opacity: 0.35;
+  cursor: help;
+}
