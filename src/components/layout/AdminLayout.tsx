@@ -14,6 +14,7 @@ import {
   Settings,
   ShieldCheck,
   Shirt,
+  Sparkles,
   Tags,
   UserCog,
   UserRound,
@@ -21,6 +22,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../hooks/auth';
 import { Button, Logo, Modal, ThemeToggle } from '../ui';
+import { ToflyPanel } from './Tofly';
 import { setLogoutReason, useIdleLogout } from '../../hooks/idle';
 
 export const ADMIN_NAV = [
@@ -42,6 +44,11 @@ export function AdminLayout() {
   usePageMeta({ noindex: true });
   const { user, loading, logout, can } = useAuth();
   const [open, setOpen] = useState(false);
+  const [tofly, setTofly] = useState(false);
+  const openTofly = () => {
+    setOpen(false);
+    setTofly(true);
+  };
   const loc = useLocation();
   const navigate = useNavigate();
   useEffect(() => setOpen(false), [loc.pathname]);
@@ -90,6 +97,10 @@ export function AdminLayout() {
           </button>
         </div>
         <nav className="admin-nav">
+          <button type="button" className="admin-nav__link tofly-open" onClick={openTofly} aria-expanded={tofly}>
+            <Sparkles aria-hidden />
+            <span>Pregúntale a Tofly</span>
+          </button>
           {nav.map((n) => (
             <NavLink key={n.to} to={n.to} end={n.end} className="admin-nav__link">
               <n.icon aria-hidden />
@@ -121,12 +132,15 @@ export function AdminLayout() {
             <Menu />
           </button>
           <Logo height={30} />
-          <span style={{ width: 42 }} />
+          <button className="btn btn--icon" onClick={openTofly} aria-label="Preguntarle a Tofly" aria-expanded={tofly}>
+            <Sparkles />
+          </button>
         </header>
         <main id="admin-main" className="admin-content">
           <Outlet />
         </main>
       </div>
+      <ToflyPanel open={tofly} onClose={() => setTofly(false)} />
       {remainingMs != null && (
         <Modal
           title="¿Sigues ahí?"

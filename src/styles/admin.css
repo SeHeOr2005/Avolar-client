@@ -1166,3 +1166,167 @@ a.stat {
 :root[data-theme='night'] .money .stat__value {
   font-size: 1.3rem;
 }
+
+/* ═══════════ Tofly (asistente del panel) ═══════════ */
+.tofly {
+  position: fixed;
+  z-index: calc(var(--z-overlay) - 2);
+  right: 20px;
+  bottom: 20px;
+  width: 400px;
+  height: min(680px, calc(100dvh - 40px));
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: var(--card-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  animation: pop-in 220ms var(--ease-out);
+}
+.tofly__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 12px 12px 18px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.tofly__head > svg {
+  color: var(--brand);
+  flex: none;
+}
+.tofly__head > div {
+  flex: 1;
+  display: grid;
+}
+.tofly__log {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.tofly__log > * {
+  flex: none;
+}
+.tofly__me {
+  align-self: flex-end;
+  max-width: 85%;
+  padding: 8px 14px;
+  border-radius: 16px 16px 4px 16px;
+  background: var(--surface-sunk);
+  overflow-wrap: anywhere;
+}
+.tofly__answer {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: 16px 16px 16px 4px;
+  background: var(--surface-2);
+}
+.tofly__answer h3 {
+  font: inherit;
+  font-weight: 700;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.tofly__answer dl {
+  margin: 0;
+}
+.tofly__answer dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line-soft);
+  font-size: 0.92rem;
+}
+.tofly__answer dt {
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+.tofly__answer dd {
+  margin: 0;
+  text-align: right;
+}
+.tofly__answer .is-strong dt,
+.tofly__answer .is-strong dd {
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+.tofly__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.tofly__link svg {
+  width: 16px;
+  height: 16px;
+}
+.tofly__quick {
+  flex: none;
+  display: flex;
+  gap: 8px;
+  padding: 10px 16px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink-faint) transparent;
+  border-top: 1px solid var(--line-soft);
+}
+/* Al abrir se ven todas; con la conversación en marcha quedan en una fila. */
+.tofly__quick.is-start {
+  flex-wrap: wrap;
+  border-top: 0;
+}
+.tofly__quick button {
+  flex: none;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+.tofly__quick button:hover:not(:disabled) {
+  border-color: var(--brand);
+}
+.tofly__quick button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.tofly__form {
+  display: flex;
+  gap: 8px;
+  padding: 6px 16px 0;
+}
+.tofly__form .input {
+  flex: 1;
+  min-width: 0;
+}
+.tofly__form .btn {
+  flex: none;
+}
+.tofly__privacy {
+  padding: 8px 16px max(12px, env(safe-area-inset-bottom));
+}
+@media (max-width: 560px) {
+  .tofly {
+    inset: 0;
+    width: auto;
+    height: auto;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
