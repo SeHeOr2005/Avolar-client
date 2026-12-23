@@ -93,7 +93,7 @@ export function ToflyPanel({ open, onClose }: { open: boolean; onClose: () => vo
       <div className="tofly__log" ref={logRef} role="log" aria-live="polite" aria-busy={busy}>
         {!messages.length && (
           <p className="muted">
-            Escribe tu pregunta, por ejemplo <em>“¿cuánto vendimos el sábado?”</em>, o toca una de abajo. Solo consulto: no puedo cambiar nada.
+            Escribe tu pregunta, por ejemplo <em>“¿cuánto vendimos el sábado?”</em>, o toca una de abajo.
           </p>
         )}
         {messages.map((m) =>
@@ -160,11 +160,9 @@ export function ToflyPanel({ open, onClose }: { open: boolean; onClose: () => vo
           <Send />
         </button>
       </form>
-      <p className="tofly__privacy tiny muted">
-        {data && !data.ready
-          ? 'Falta configurar Gemini en el servidor: por ahora solo funcionan los botones.'
-          : 'Gemini (Google) lee el texto de tu pregunta, no los datos de la tienda. No escribas datos privados.'}
-      </p>
+      {data && !data.ready && (
+        <p className="tofly__notice tiny muted">Falta configurar Gemini en el servidor: por ahora solo funcionan los botones.</p>
+      )}
     </section>
   );
 }

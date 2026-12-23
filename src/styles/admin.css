@@ -1308,7 +1308,7 @@ a.stat {
 .tofly__form {
   display: flex;
   gap: 8px;
-  padding: 6px 16px 0;
+  padding: 6px 16px max(16px, env(safe-area-inset-bottom));
 }
 .tofly__form .input {
   flex: 1;
@@ -1317,8 +1317,8 @@ a.stat {
 .tofly__form .btn {
   flex: none;
 }
-.tofly__privacy {
-  padding: 8px 16px max(12px, env(safe-area-inset-bottom));
+.tofly__notice {
+  padding: 0 16px 12px;
 }
 @media (max-width: 560px) {
   .tofly {
