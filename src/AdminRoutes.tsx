@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes, useSearchParams } from 'react-router-dom';
 import { AdminLayout, ADMIN_NAV, RequirePerm, canAny } from './components/layout/AdminLayout';
+import { ToflyTitle } from './components/layout/Tofly';
 import { useAuth } from './hooks/auth';
 import Dashboard from './pages/admin/Dashboard';
 import { ReservationDetail, ReservationsList } from './pages/admin/Reservations';
@@ -51,6 +52,8 @@ export default function AdminRoutes() {
         <Route path="inventario-tienda" element={<RequirePerm perm="pos.sell"><ShopInventoryPage /></RequirePerm>} />
         <Route path="ventas-tienda" element={<Navigate to="/admin?tab=ventas" replace />} />
         <Route path="cuenta" element={<Account />} />
+        {/* El chat lo dibuja AdminLayout, para no perder la conversación al cambiar de sección. */}
+        <Route path="tofly" element={<ToflyTitle />} />
         <Route path="*" element={<Navigate to="/admin" replace />} />
       </Route>
     </Routes>

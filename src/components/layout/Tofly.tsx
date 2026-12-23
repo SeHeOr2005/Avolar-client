@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Send, Sparkles, X } from 'lucide-react';
 import { ApiError, api } from '../../lib/api';
+import { useDocumentTitle } from '../../hooks/data';
 
 interface Block {
   title: string;
@@ -15,7 +16,7 @@ type Quick = { label: string; query: Record<string, string> };
 type Message = { id: number; from: 'me'; text: string } | { id: number; from: 'tofly'; blocks: Block[] } | { id: number; from: 'error'; text: string };
 
 /** Chat de Tofly: preguntas sobre la tienda. Las respuestas las arma nuestro servidor, solo con lo que el usuario puede ver. */
-export function ToflyPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function ToflyPanel({ open, page, onClose }: { open: boolean; /** Sección propia (celular) en vez de ventana flotante. */ page: boolean; onClose: () => void }) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
@@ -30,18 +31,19 @@ export function ToflyPanel({ open, onClose }: { open: boolean; onClose: () => vo
   });
 
   useEffect(() => {
-    if (!open) return;
+    // En su propia página no se enfoca: en el celular abriría el teclado encima de las preguntas rápidas.
+    if (!open || page) return;
     const prev = document.activeElement as HTMLElement | null;
     inputRef.current?.focus();
     return () => prev?.focus?.();
-  }, [open]);
+  }, [open, page]);
 
   // Deja la última pregunta arriba, para leer la respuesta desde el comienzo.
   useEffect(() => {
     const log = logRef.current;
     const last = [...(log?.querySelectorAll<HTMLElement>('.tofly__me') ?? [])].at(-1);
     if (log && last) log.scrollTop += last.getBoundingClientRect().top - log.getBoundingClientRect().top - 12;
-  }, [messages, busy, open]);
+  }, [messages, busy, open, page]);
 
   if (!open) return null;
 
@@ -57,7 +59,7 @@ export function ToflyPanel({ open, onClose }: { open: boolean; onClose: () => vo
       setMessages((m) => [...m, { id: nextId.current++, from: 'error', text: msg }]);
     } finally {
       setBusy(false);
-      inputRef.current?.focus();
+      if (!page) inputRef.current?.focus();
     }
   };
 
@@ -72,11 +74,11 @@ export function ToflyPanel({ open, onClose }: { open: boolean; onClose: () => vo
 
   return (
     <section
-      className="tofly"
-      role="dialog"
+      className={`tofly ${page ? 'tofly--page' : ''}`}
+      role={page ? 'region' : 'dialog'}
       aria-label="Tofly, asistente de la tienda"
       onKeyDown={(e) => {
-        if (e.key === 'Escape') onClose();
+        if (e.key === 'Escape' && !page) onClose();
       }}
     >
       <header className="tofly__head">
@@ -122,7 +124,7 @@ export function ToflyPanel({ open, onClose }: { open: boolean; onClose: () => vo
                 )}
                 {b.note && <p className="tiny muted">{b.note}</p>}
                 {b.link && (
-                  <Link to={b.link.to} className="tofly__link" onClick={onClose}>
+                  <Link to={b.link.to} className="tofly__link" onClick={page ? undefined : onClose}>
                     {b.link.label} <ArrowRight aria-hidden />
                   </Link>
                 )}
@@ -165,4 +167,10 @@ export function ToflyPanel({ open, onClose }: { open: boolean; onClose: () => vo
       )}
     </section>
   );
+}
+
+/** Ruta /admin/tofly: solo pone el título; el chat lo dibuja AdminLayout. */
+export function ToflyTitle() {
+  useDocumentTitle('Tofly');
+  return null;
 }

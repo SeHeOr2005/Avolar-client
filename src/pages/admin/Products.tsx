@@ -4,7 +4,7 @@ import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-quer
 import { ArrowLeft, PackagePlus, Pencil, Plus, Shirt, Trash2 } from 'lucide-react';
 import { PageTitle } from '../../components/layout/AdminLayout';
 import { ImageManager } from '../../components/admin/ImageManager';
-import { Button, Empty, ErrorState, Modal, Select, Skeleton, Switch, TextArea, TextInput, btnClass } from '../../components/ui';
+import { Button, Empty, ErrorState, Modal, Select, Skeleton, Switch, TextArea, TextInput, btnClass, TableWrap } from '../../components/ui';
 import { ApiError, api, qs } from '../../lib/api';
 import { dateTime, money } from '../../lib/format';
 import { useAuth } from '../../hooks/auth';
@@ -50,7 +50,7 @@ export function ProductsList() {
           </Link>
         }
       />
-      <div className="filterbar" style={{ gridTemplateColumns: 'minmax(200px,2fr) repeat(2, minmax(160px,1fr))' }}>
+      <div className="filterbar filterbar--3">
         <label className="field">
           <span className="field__label">Buscar</span>
           <input className="input" placeholder="Nombre del producto" value={search} onChange={(e) => setSearch(e.target.value)} />
@@ -92,7 +92,7 @@ export function ProductsList() {
           </Empty>
         )
       ) : (
-        <div className="table-wrap">
+        <TableWrap>
           <table className="table">
             <thead>
               <tr>
@@ -133,7 +133,7 @@ export function ProductsList() {
               ))}
             </tbody>
           </table>
-        </div>
+        </TableWrap>
       )}
     </>
   );
@@ -304,7 +304,7 @@ export function ProductEdit() {
                 </Button>
               </div>
               {p.variants.length ? (
-                <div className="table-wrap">
+                <TableWrap>
                   <table className="table">
                     <thead>
                       <tr>
@@ -348,7 +348,7 @@ export function ProductEdit() {
                       ))}
                     </tbody>
                   </table>
-                </div>
+                </TableWrap>
               ) : (
                 <p className="small muted">Agrega al menos una talla para que el producto tenga stock y aparezca como disponible.</p>
               )}
@@ -622,7 +622,7 @@ export function CategoriesPage() {
           Crea categorías como «Camisetas», «Hoodies» o «Gorras» según lo que vendas.
         </Empty>
       ) : (
-        <div className="table-wrap">
+        <TableWrap>
           <table className="table">
             <thead>
               <tr>
@@ -638,7 +638,7 @@ export function CategoriesPage() {
               {cats.data.map((c) => (
                 <tr key={c.id}>
                   <td className="strong">{c.name}</td>
-                  <td className="small muted">{c.description ?? '—'}</td>
+                  <td className="small muted cell-wide">{c.description ?? '—'}</td>
                   <td className="num">{c.productCount}</td>
                   <td className="num">{c.sortOrder}</td>
                   <td>{c.isActive ? <span className="badge badge--ok">Visible</span> : <span className="badge">Oculta</span>}</td>
@@ -656,7 +656,7 @@ export function CategoriesPage() {
               ))}
             </tbody>
           </table>
-        </div>
+        </TableWrap>
       )}
       {edit && (
         <Modal

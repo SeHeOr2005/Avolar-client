@@ -19,7 +19,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { PageTitle } from '../../components/layout/AdminLayout';
-import { ErrorState, Skeleton, StatusBadge } from '../../components/ui';
+import { ErrorState, Skeleton, StatusBadge, TableWrap } from '../../components/ui';
 import { api, qs } from '../../lib/api';
 import { money, STATUS_TONE, todayInZone } from '../../lib/format';
 import { useSettings } from '../../hooks/data';
@@ -486,7 +486,7 @@ function MoneySection() {
             </div>
             <details className="money-table">
               <summary className="tiny">Ver como tabla</summary>
-              <div className="table-wrap">
+              <TableWrap>
                 <table className="table">
                   <thead>
                     <tr>
@@ -515,7 +515,7 @@ function MoneySection() {
                       ))}
                   </tbody>
                 </table>
-              </div>
+              </TableWrap>
             </details>
           </div>
           {/* Color neutro: es el total, no una de las series de arriba. */}

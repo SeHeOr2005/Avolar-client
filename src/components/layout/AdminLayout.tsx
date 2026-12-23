@@ -43,14 +43,27 @@ export const ADMIN_NAV = [
 export function AdminLayout() {
   usePageMeta({ noindex: true });
   const { user, loading, logout, can } = useAuth();
-  const [open, setOpen] = useState(false);
-  const [tofly, setTofly] = useState(false);
-  const openTofly = () => {
-    setOpen(false);
-    setTofly(true);
-  };
   const loc = useLocation();
   const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
+  const [tofly, setTofly] = useState(false);
+  // En celular Tofly es una sección aparte; en pantallas grandes, una ventana junto a lo que se está viendo.
+  const toflyPage = loc.pathname === '/admin/tofly';
+  const openTofly = () => {
+    setOpen(false);
+    if (toflyPage) return;
+    if (window.matchMedia('(max-width: 760px)').matches) {
+      setTofly(false);
+      navigate('/admin/tofly');
+    } else setTofly(true);
+  };
+  const closeTofly = () => {
+    setTofly(false);
+    if (toflyPage) {
+      if (loc.key === 'default') navigate('/admin');
+      else navigate(-1);
+    }
+  };
   useEffect(() => setOpen(false), [loc.pathname]);
 
   // Cierre automático tras 30 min sin actividad del usuario.
@@ -97,7 +110,7 @@ export function AdminLayout() {
           </button>
         </div>
         <nav className="admin-nav">
-          <button type="button" className="admin-nav__link tofly-open" onClick={openTofly} aria-expanded={tofly}>
+          <button type="button" className={`admin-nav__link tofly-open ${toflyPage ? 'active' : ''}`} onClick={openTofly}>
             <Sparkles aria-hidden />
             <span>Pregúntale a Tofly</span>
           </button>
@@ -126,21 +139,21 @@ export function AdminLayout() {
         </div>
       </aside>
       {open && <div className="admin-scrim" onClick={() => setOpen(false)} aria-hidden />}
-      <div className="admin-main">
+      <div className={`admin-main ${toflyPage ? 'admin-main--tofly' : ''}`}>
         <header className="admin-topbar">
           <button className="btn btn--icon" onClick={() => setOpen(true)} aria-label="Abrir menú" aria-expanded={open}>
             <Menu />
           </button>
           <Logo height={30} />
-          <button className="btn btn--icon" onClick={openTofly} aria-label="Preguntarle a Tofly" aria-expanded={tofly}>
+          <button className="btn btn--icon" onClick={openTofly} aria-label="Preguntarle a Tofly">
             <Sparkles />
           </button>
         </header>
-        <main id="admin-main" className="admin-content">
+        <main id="admin-main" className={toflyPage ? undefined : 'admin-content'}>
           <Outlet />
         </main>
+        <ToflyPanel open={tofly || toflyPage} page={toflyPage} onClose={closeTofly} />
       </div>
-      <ToflyPanel open={tofly} onClose={() => setTofly(false)} />
       {remainingMs != null && (
         <Modal
           title="¿Sigues ahí?"

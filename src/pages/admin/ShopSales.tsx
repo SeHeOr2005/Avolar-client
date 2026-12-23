@@ -4,7 +4,7 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import { Link } from 'react-router-dom';
 import { Ban, HandCoins, Receipt, TrendingUp } from 'lucide-react';
 import { PageTitle } from '../../components/layout/AdminLayout';
-import { Button, ErrorState, Modal, Skeleton, TextArea } from '../../components/ui';
+import { Button, ErrorState, Modal, Skeleton, TextArea, TableWrap } from '../../components/ui';
 import { ApiError, api, qs } from '../../lib/api';
 import { dateTime, money, todayInZone } from '../../lib/format';
 import type { SaleDetail } from '../../lib/pos';
@@ -241,7 +241,7 @@ export default function ShopSalesPage({ embedded = false }: { embedded?: boolean
             <section className="card panel">
               <h2 className="panel__title">Más vendidos</h2>
               {r.topProducts.length ? (
-                <div className="table-wrap">
+                <TableWrap>
                   <table className="table">
                     <thead>
                       <tr>
@@ -264,7 +264,7 @@ export default function ShopSalesPage({ embedded = false }: { embedded?: boolean
                       ))}
                     </tbody>
                   </table>
-                </div>
+                </TableWrap>
               ) : (
                 <p className="small muted">Sin ventas en este periodo.</p>
               )}
@@ -304,7 +304,7 @@ export default function ShopSalesPage({ embedded = false }: { embedded?: boolean
           <p className="small muted">No hay ventas en este periodo.</p>
         ) : (
           <>
-            <div className="table-wrap">
+            <TableWrap>
               <table className="table">
                 <thead>
                   <tr>
@@ -321,7 +321,10 @@ export default function ShopSalesPage({ embedded = false }: { embedded?: boolean
                 <tbody>
                   {sales.data.sales.map((x) => (
                     <tr key={x.id} className="is-link" onClick={() => setOpen(x.id)} style={x.status === 'VOIDED' ? { opacity: 0.55 } : undefined}>
-                      <td className="mono strong">{x.number}</td>
+                      <td className="mono strong">
+                        <span className="only-stacked">Venta #</span>
+                        {x.number}
+                      </td>
                       <td className="small">{dateTime(x.createdAt)}</td>
                       <td className="small">{x.seller}</td>
                       <td className="small">
@@ -336,7 +339,7 @@ export default function ShopSalesPage({ embedded = false }: { embedded?: boolean
                   ))}
                 </tbody>
               </table>
-            </div>
+            </TableWrap>
             {sales.data.pagination.totalPages > 1 && (
               <div className="pagination">
                 <span>{sales.data.pagination.total} ventas</span>
@@ -358,7 +361,7 @@ export default function ShopSalesPage({ embedded = false }: { embedded?: boolean
       ) : sessions.isLoading ? (
         <Skeleton h={200} r={16} />
       ) : (
-        <div className="table-wrap">
+        <TableWrap>
           <table className="table">
             <thead>
               <tr>
@@ -395,14 +398,14 @@ export default function ShopSalesPage({ embedded = false }: { embedded?: boolean
                       </span>
                     )}
                   </td>
-                  <td className="small" style={{ minWidth: 140, maxWidth: 320, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+                  <td className="small cell-wide" style={{ minWidth: 140, maxWidth: 320, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
                     {x.notes ? x.notes : <span className="muted">—</span>}
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
-        </div>
+        </TableWrap>
       )}
 
       {open && <SaleModal id={open} currency={currency} onClose={() => setOpen(null)} />}
@@ -504,7 +507,7 @@ function SaleModal({ id, currency, onClose }: { id: string; currency: string; on
               Anulada {dateTime(s.voidedAt)} por {s.voidedBy}: {s.voidReason}
             </div>
           )}
-          <div className="table-wrap">
+          <TableWrap>
             <table className="table">
               <thead>
                 <tr>
@@ -530,7 +533,7 @@ function SaleModal({ id, currency, onClose }: { id: string; currency: string; on
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableWrap>
           {voiding && (
             <TextArea
               label="Motivo de la anulación"

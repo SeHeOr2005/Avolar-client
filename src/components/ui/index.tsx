@@ -1,7 +1,7 @@
 import {
   forwardRef,
   useEffect,
-  useId,
+  useId, useLayoutEffect,
   useRef,
   type ButtonHTMLAttributes,
   type InputHTMLAttributes,
@@ -270,5 +270,32 @@ export function Logo({ height = 44 }: { height?: number }) {
       style={{ height, width: 'auto' }}
       decoding="async"
     />
+  );
+}
+
+/**
+ * Tabla que en celular se convierte en tarjetas (una por fila), para no tener que deslizar de lado.
+ * Copia el nombre de cada columna a sus celdas; el CSS lo muestra encima del valor.
+ */
+export function TableWrap({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  // Sin dependencias a propósito: las filas cambian con cada render.
+  useLayoutEffect(() => {
+    const table = ref.current?.querySelector('table');
+    if (!table?.tHead) return;
+    const labels = [...table.tHead.rows[0].cells].map((th) => th.textContent?.trim() || th.getAttribute('aria-label') || '');
+    const title = [...table.tHead.rows[0].cells].findIndex((th) => th.textContent?.trim());
+    for (const row of table.tBodies[0]?.rows ?? []) {
+      [...row.cells].forEach((td, i) => {
+        if (td.colSpan > 1 || i === title) td.dataset.cell = 'title';
+        else if (!labels[i] || labels[i] === 'Acciones') td.dataset.cell = 'actions';
+        else td.dataset.label = labels[i];
+      });
+    }
+  });
+  return (
+    <div className="table-wrap table-wrap--stack" ref={ref}>
+      {children}
+    </div>
   );
 }

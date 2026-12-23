@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { KeyRound, Pencil, Plus, ShieldCheck, Trash2 } from 'lucide-react';
 import { PageTitle } from '../../components/layout/AdminLayout';
-import { Button, ErrorState, Modal, Select, Skeleton, Switch, TextInput } from '../../components/ui';
+import { Button, ErrorState, Modal, Select, Skeleton, Switch, TextInput, TableWrap } from '../../components/ui';
 import { ApiError, api } from '../../lib/api';
 import { dateTime } from '../../lib/format';
 import { useAuth } from '../../hooks/auth';
@@ -80,7 +80,7 @@ export default function UsersPage() {
       ) : users.isError ? (
         <ErrorState error={users.error} onRetry={() => users.refetch()} />
       ) : (
-        <div className="table-wrap">
+        <TableWrap>
           <table className="table">
             <thead>
               <tr>
@@ -133,7 +133,7 @@ export default function UsersPage() {
               ))}
             </tbody>
           </table>
-        </div>
+        </TableWrap>
       )}
 
       <div className="admin-head" style={{ marginTop: 40 }}>
@@ -148,7 +148,7 @@ export default function UsersPage() {
         </Button>
       </div>
       {roles.data && (
-        <div className="table-wrap">
+        <TableWrap>
           <table className="table perm-matrix">
             <thead>
               <tr>
@@ -185,7 +185,7 @@ export default function UsersPage() {
               ))}
             </tbody>
           </table>
-        </div>
+        </TableWrap>
       )}
 
       {userModal && roles.data && <UserModal user={userModal === 'new' ? null : userModal} roles={roles.data.roles} onClose={() => setUserModal(null)} onSaved={reload} />}

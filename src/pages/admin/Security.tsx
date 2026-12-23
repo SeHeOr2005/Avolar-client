@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ShieldAlert, ShieldCheck, Unlock } from 'lucide-react';
 import { PageTitle } from '../../components/layout/AdminLayout';
-import { Button, ErrorState, Skeleton } from '../../components/ui';
+import { Button, ErrorState, Skeleton, TableWrap } from '../../components/ui';
 import { ApiError, api, qs } from '../../lib/api';
 import { dateTime } from '../../lib/format';
 import { useToast } from '../../hooks/toast';
@@ -181,7 +181,7 @@ export default function SecurityPage() {
           </label>
         </div>
         {d.events.length ? (
-          <div className="table-wrap">
+          <TableWrap>
             <table className="table">
               <thead>
                 <tr>
@@ -203,7 +203,7 @@ export default function SecurityPage() {
                     </td>
                     <td className="mono small">{e.ip ?? '—'}</td>
                     <td className="small">{e.username ?? '—'}</td>
-                    <td className="small muted">
+                    <td className="small muted cell-wide">
                       {e.detail ?? ''}
                       {e.path ? <span className="mono tiny"> · {e.path}</span> : null}
                     </td>
@@ -211,7 +211,7 @@ export default function SecurityPage() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableWrap>
         ) : (
           <p className="small muted">Sin eventos para estos filtros.</p>
         )}

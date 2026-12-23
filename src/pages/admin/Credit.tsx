@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Ban, HandCoins, MessageCircle, Pencil, Search, ShoppingBag, Users } from 'lucide-react';
 import { PageTitle } from '../../components/layout/AdminLayout';
-import { Button, Empty, ErrorState, Modal, Skeleton, TextArea, TextInput } from '../../components/ui';
+import { Button, Empty, ErrorState, Modal, Skeleton, TextArea, TextInput, TableWrap } from '../../components/ui';
 import { BalanceBadge, PaymentModal, useInvalidateCredit } from '../../components/admin/Credit';
 import { ApiError, api, qs } from '../../lib/api';
 import { dateTime, money } from '../../lib/format';
@@ -126,7 +126,7 @@ export default function CreditPage({ embedded = false }: { embedded?: boolean })
           {status === 'debt' && !q ? 'Cuando fíes en la Caja (medio de pago "Fiado"), el cliente aparecerá aquí.' : 'Prueba con otro nombre o muestra todos los clientes.'}
         </Empty>
       ) : (
-        <div className="table-wrap">
+        <TableWrap>
           <table className="table">
             <thead>
               <tr>
@@ -196,7 +196,7 @@ export default function CreditPage({ embedded = false }: { embedded?: boolean })
               ))}
             </tbody>
           </table>
-        </div>
+        </TableWrap>
       )}
 
       {d.pagination.totalPages > 1 && (

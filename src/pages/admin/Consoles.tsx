@@ -5,7 +5,7 @@ import { ArrowLeft, Gamepad2, Plus, Trash2 } from 'lucide-react';
 import { PageTitle } from '../../components/layout/AdminLayout';
 import { ImageManager } from '../../components/admin/ImageManager';
 import { HoursEditor, defaultHours, hoursValid } from '../../components/admin/HoursEditor';
-import { Button, Empty, ErrorState, Skeleton, Switch, TextArea, TextInput, btnClass } from '../../components/ui';
+import { Button, Empty, ErrorState, Skeleton, Switch, TextArea, TextInput, btnClass, TableWrap } from '../../components/ui';
 import { ApiError, api } from '../../lib/api';
 import { duration, money } from '../../lib/format';
 import { useSettings } from '../../hooks/data';
@@ -35,7 +35,7 @@ export function ConsolesList() {
           Registra las consolas de la tienda para que los clientes puedan reservarlas.
         </Empty>
       ) : (
-        <div className="table-wrap">
+        <TableWrap>
           <table className="table">
             <thead>
               <tr>
@@ -75,7 +75,7 @@ export function ConsolesList() {
               ))}
             </tbody>
           </table>
-        </div>
+        </TableWrap>
       )}
     </>
   );

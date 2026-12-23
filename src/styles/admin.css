@@ -107,7 +107,8 @@
 
 @media (max-width: 960px) {
   .admin {
-    grid-template-columns: 1fr;
+    /* minmax(0): sin esto el contenido ancho estira toda la pantalla. */
+    grid-template-columns: minmax(0, 1fr);
   }
   .admin-side {
     position: fixed;
@@ -219,12 +220,13 @@ a.stat {
 }
 @media (max-width: 1100px) {
   .dash-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 .panel {
   padding: 20px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   align-content: start;
 }
@@ -274,13 +276,16 @@ a.stat {
   align-items: end;
   margin-bottom: 16px;
 }
+.filterbar--3 {
+  grid-template-columns: minmax(200px, 2fr) repeat(2, minmax(150px, 1fr));
+}
 .filterbar .input,
 .filterbar .select {
   min-height: 44px;
 }
 @media (max-width: 900px) {
   .filterbar {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .filterbar > :first-child {
     grid-column: 1 / -1;
@@ -317,7 +322,7 @@ a.stat {
 }
 @media (max-width: 1000px) {
   .detail-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 .kv {
@@ -616,7 +621,7 @@ a.stat {
 }
 @media (max-width: 960px) {
   .pos {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 .pos__right {
@@ -897,7 +902,7 @@ a.stat {
 }
 @media (max-width: 1100px) {
   .filterbar.activity-filters {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .filterbar.activity-filters > :first-child {
     grid-column: 1 / -1;
@@ -980,11 +985,11 @@ a.stat {
 }
 @media (max-width: 640px) {
   .filterbar.credit-filters {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 .modal .activity__item {
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 4px;
 }
 .stat--link {
@@ -1173,7 +1178,7 @@ a.stat {
   z-index: calc(var(--z-overlay) - 2);
   right: 20px;
   bottom: 20px;
-  width: 400px;
+  width: min(400px, calc(100vw - 40px));
   height: min(680px, calc(100dvh - 40px));
   display: flex;
   flex-direction: column;
@@ -1320,13 +1325,105 @@ a.stat {
 .tofly__notice {
   padding: 0 16px 12px;
 }
-@media (max-width: 560px) {
-  .tofly {
-    inset: 0;
-    width: auto;
-    height: auto;
+/* Sección propia (celular): ocupa la pantalla bajo la barra superior, sin nada detrás. */
+.admin-main--tofly {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+.tofly--page {
+  position: static;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  animation: none;
+}
+
+@media (max-width: 400px) {
+  .admin-main .list li {
+    flex-wrap: wrap;
+  }
+  /* Los campos de fecha tienen un ancho mínimo propio y no caben de a dos. */
+  .filterbar.activity-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hours-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ═══════════ Tablas como tarjetas en celular ═══════════ */
+.only-stacked {
+  display: none;
+}
+@media (max-width: 760px) {
+  .only-stacked {
+    display: inline;
+  }
+  .table-wrap--stack {
+    overflow: visible;
     border: 0;
     border-radius: 0;
-    box-shadow: none;
+    background: none;
+  }
+  .table-wrap--stack .table,
+  .table-wrap--stack tbody {
+    display: block;
+  }
+  .table-wrap--stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .table-wrap--stack tbody {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .table-wrap--stack tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 14px;
+    padding: 14px 16px;
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius);
+  }
+  .table-wrap--stack tbody td {
+    padding: 0;
+    border: 0;
+    text-align: left;
+    min-width: 0 !important;
+    overflow-wrap: anywhere;
+  }
+  .table-wrap--stack td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 2px;
+    font-family: var(--font-body, inherit);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    color: var(--ink-soft);
+  }
+  .table-wrap--stack td[data-cell='title'] {
+    order: -1;
+    font-size: 1rem;
+  }
+  .table-wrap--stack td[data-cell],
+  .table-wrap--stack td.cell-wide {
+    grid-column: 1 / -1;
+  }
+  .table-wrap--stack td:empty {
+    display: none;
+  }
+  .table-wrap--stack td[data-cell='actions'] .row {
+    justify-content: flex-start !important;
+    flex-wrap: wrap !important;
   }
 }

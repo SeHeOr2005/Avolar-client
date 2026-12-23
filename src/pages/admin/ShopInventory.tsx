@@ -3,7 +3,7 @@ import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-quer
 import JsBarcode from 'jsbarcode';
 import { History, PackagePlus, Pencil, Plus, Printer, ScanBarcode, Tag, Trash2 } from 'lucide-react';
 import { PageTitle } from '../../components/layout/AdminLayout';
-import { Button, Empty, ErrorState, Modal, Select, Skeleton, Switch, TextInput } from '../../components/ui';
+import { Button, Empty, ErrorState, Modal, Select, Skeleton, Switch, TextInput, TableWrap } from '../../components/ui';
 import { ApiError, api, qs } from '../../lib/api';
 import { dateTime, money } from '../../lib/format';
 import { beep, looksLikeBarcode, type ShopProduct } from '../../lib/pos';
@@ -145,7 +145,7 @@ export default function ShopInventoryPage() {
         </div>
       )}
 
-      <div className="filterbar" style={{ gridTemplateColumns: 'minmax(220px,2fr) repeat(2, minmax(150px,1fr))' }}>
+      <div className="filterbar filterbar--3">
         <form onSubmit={onScan} className="field">
           <label className="field__label" htmlFor="inv-scan">
             Escanear o buscar
@@ -201,7 +201,7 @@ export default function ShopInventoryPage() {
               : 'Aún no hay productos registrados.'}
         </Empty>
       ) : (
-        <div className="table-wrap">
+        <TableWrap>
           <table className="table">
             <thead>
               <tr>
@@ -259,7 +259,7 @@ export default function ShopInventoryPage() {
               ))}
             </tbody>
           </table>
-        </div>
+        </TableWrap>
       )}
       {d && d.pagination.totalPages > 1 && (
         <div className="pagination">
