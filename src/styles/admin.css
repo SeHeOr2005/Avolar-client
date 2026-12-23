@@ -1127,3 +1127,42 @@ a.stat {
   opacity: 0.35;
   cursor: help;
 }
+
+/* Dashboard: promedio y predicción del mes */
+.chart-legend__line {
+  width: 16px;
+  border-top: 2px dashed currentColor;
+}
+.chart-legend__swatch--est {
+  border: 1px dashed var(--c);
+  background: color-mix(in srgb, var(--c) 22%, transparent);
+}
+.forecast {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 32px;
+  margin: 4px 0 8px;
+}
+.forecast dt {
+  font-size: var(--text-xs);
+  color: var(--ink-soft);
+}
+.forecast dd {
+  margin: 0;
+  font-weight: 700;
+}
+.forecast dd.tiny {
+  font-weight: 400;
+}
+.forecast .forecast__main {
+  font-size: var(--text-xl);
+  line-height: 1.2;
+}
+/* Cifras en millones: que quepan en la tarjeta. */
+.money .stat__value {
+  font-size: 2rem;
+  white-space: nowrap;
+}
+:root[data-theme='night'] .money .stat__value {
+  font-size: 1.3rem;
+}

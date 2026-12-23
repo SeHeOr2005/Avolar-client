@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, CartesianGrid, Cell, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import {
   AlertTriangle,
   CalendarCheck,
   CalendarClock,
   CalendarX,
+  ChartLine,
   CircleCheck,
   CircleDashed,
   HandCoins,
@@ -281,6 +282,8 @@ function Overview() {
 
 interface Money {
   currency: string;
+  /** Promedio por día completo (sin hoy). null si el periodo aún no tiene días completos. */
+  average: { perDay: number; days: number } | null;
   range: { from: string; to: string };
   withShop: boolean;
   totals: {
@@ -297,6 +300,22 @@ interface Money {
     debtors?: number;
   };
   byDay: { date: string; label: string; reservations: number; shop: number; credit: number }[];
+}
+
+interface Forecast {
+  currency: string;
+  month: string;
+  /** false: todavía no hay suficientes días para predecir. */
+  ready: boolean;
+  historyDays: number;
+  minHistoryDays: number;
+  received: number;
+  remainingDays: number;
+  pending?: number;
+  projected?: number;
+  low?: number;
+  high?: number;
+  days: { date: string; label: string; weekday: string; kind: 'past' | 'today' | 'future'; actual: number; pending: number }[];
 }
 
 /** Colores validados (CVD y contraste) contra la superficie de cada modo. Orden fijo: reservas, tienda, abonos. */
@@ -367,6 +386,12 @@ function MoneySection() {
               <span className="stat__value">{money(t.received, cur)}</span>
               <span className="stat__hint">{m!.withShop ? 'Reservas + tienda + abonos' : 'Pagos de reservas'}</span>
             </div>
+            <Stat
+              icon={ChartLine}
+              label="Promedio por día"
+              value={m!.average ? money(m!.average.perDay, cur) : '—'}
+              hint={m!.average ? `En ${m!.average.days} día${m!.average.days === 1 ? '' : 's'} completo${m!.average.days === 1 ? '' : 's'}, sin contar hoy` : 'Aún no hay días completos en este periodo'}
+            />
             <Stat to="/admin/reservas" icon={CalendarCheck} label="Reservas" value={money(t.reservations, cur)} hint={`${t.reservationsCount} pago(s) registrados`} />
             {m!.withShop && (
               <>
@@ -399,6 +424,12 @@ function MoneySection() {
                     {x.label}
                   </li>
                 ))}
+                {m!.average && (
+                  <li>
+                    <span className="chart-legend__line" aria-hidden />
+                    Promedio
+                  </li>
+                )}
               </ul>
             </div>
             <div style={{ height: 230 }}>
@@ -449,6 +480,7 @@ function MoneySection() {
                       radius={i === series.length - 1 ? [4, 4, 0, 0] : 0}
                     />
                   ))}
+                  {m!.average && <ReferenceLine y={m!.average.perDay} stroke={axis} strokeDasharray="5 4" strokeWidth={1.5} ifOverflow="extendDomain" />}
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -486,9 +518,132 @@ function MoneySection() {
               </div>
             </details>
           </div>
+          {/* Color neutro: es el total, no una de las series de arriba. */}
+          <ForecastPanel color={axis} axis={axis} grid={grid} />
         </>
       )}
     </section>
+  );
+}
+
+/** Predicción del mes en curso, según lo que suele entrar cada día de la semana. No depende del periodo elegido arriba. */
+function ForecastPanel({ color, axis, grid }: { color: string; axis: string; grid: string }) {
+  const q = useQuery({
+    queryKey: ['admin-money-forecast'],
+    queryFn: () => api.get<Forecast>('/admin/dashboard/money/forecast'),
+    refetchInterval: 5 * 60_000,
+  });
+  if (q.isLoading) return <div style={{ marginTop: 14 }}><Skeleton h={260} r={16} /></div>;
+  if (q.isError || !q.data) return <div style={{ marginTop: 14 }}><ErrorState error={q.error} onRetry={() => q.refetch()} /></div>;
+  const f = q.data;
+  const cur = f.currency;
+
+  if (!f.ready) {
+    const missing = f.minHistoryDays - f.historyDays;
+    return (
+      <div className="card panel" style={{ marginTop: 14 }}>
+        <h3 className="panel__title">Predicción de {f.month}</h3>
+        <p className="small muted">
+          Todavía no hay suficientes datos: {missing === 1 ? 'falta 1 día completo' : `faltan ${missing} días completos`} de registro para poder predecir el resto del mes.
+        </p>
+      </div>
+    );
+  }
+
+  const upcoming = f.days.filter((d) => d.kind !== 'past');
+  return (
+    <div className="card panel" style={{ marginTop: 14 }}>
+      <div className="spread" style={{ flexWrap: 'wrap', gap: 8 }}>
+        <h3 className="panel__title">Predicción de {f.month}</h3>
+        <ul className="chart-legend" aria-label="Leyenda">
+          <li>
+            <span className="chart-legend__swatch" style={{ background: color }} aria-hidden /> Ya entró
+          </li>
+          <li>
+            <span className="chart-legend__swatch chart-legend__swatch--est" style={{ '--c': color } as React.CSSProperties} aria-hidden /> Esperado
+          </li>
+        </ul>
+      </div>
+      <dl className="forecast">
+        <div>
+          <dt>El mes cerraría en</dt>
+          <dd className="forecast__main">{money(f.projected!, cur)}</dd>
+          <dd className="tiny muted">
+            Probablemente entre {money(f.low!, cur)} y {money(f.high!, cur)}
+          </dd>
+        </div>
+        <div>
+          <dt>Ya entró</dt>
+          <dd>{money(f.received, cur)}</dd>
+        </div>
+        <div>
+          <dt>Falta por entrar</dt>
+          <dd>{money(f.pending!, cur)}</dd>
+          <dd className="tiny muted">{f.remainingDays === 0 ? 'Hoy es el último día' : `Hoy y ${f.remainingDays} día${f.remainingDays === 1 ? '' : 's'} más`}</dd>
+        </div>
+      </dl>
+      <div style={{ height: 210 }}>
+        <ResponsiveContainer>
+          <BarChart data={f.days} margin={{ top: 8, right: 4, left: 8, bottom: 0 }} barCategoryGap="24%">
+            <CartesianGrid vertical={false} stroke={grid} />
+            <XAxis dataKey="label" tick={{ fill: axis, fontSize: 11 }} axisLine={false} tickLine={false} interval="preserveStartEnd" />
+            <YAxis
+              tick={{ fill: axis, fontSize: 11 }}
+              axisLine={false}
+              tickLine={false}
+              width={64}
+              tickFormatter={(v) => new Intl.NumberFormat('es-CO', { notation: 'compact' }).format(v)}
+            />
+            <Tooltip
+              cursor={{ fill: grid }}
+              content={({ active, payload }) => {
+                if (!active || !payload?.length) return null;
+                const d = payload[0].payload as Forecast['days'][0];
+                return (
+                  <div className="card" style={{ padding: '8px 12px', boxShadow: 'var(--shadow-sm)' }}>
+                    <div className="tiny muted">
+                      {d.weekday} {d.label}
+                      {d.kind === 'today' && ' (hoy)'}
+                    </div>
+                    {d.kind !== 'future' && <div>Entró <strong>{money(d.actual, cur)}</strong></div>}
+                    {d.kind !== 'past' && <div>Se {d.kind === 'today' ? 'esperan en total' : 'esperan'} <strong>{money(d.actual + d.pending, cur)}</strong></div>}
+                  </div>
+                );
+              }}
+            />
+            <Bar dataKey="actual" name="Ya entró" stackId="f" fill={color} maxBarSize={28} isAnimationActive={false} />
+            <Bar dataKey="pending" name="Esperado" stackId="f" fill={color} fillOpacity={0.22} stroke={color} strokeDasharray="3 2" maxBarSize={28} isAnimationActive={false} />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+      <details className="money-table">
+        <summary className="tiny">Ver lo esperado por día</summary>
+        <div className="table-wrap">
+          <table className="table">
+            <thead>
+              <tr>
+                <th>Día</th>
+                <th className="num">Se espera</th>
+              </tr>
+            </thead>
+            <tbody>
+              {upcoming.map((d) => (
+                <tr key={d.date}>
+                  <td>
+                    {d.weekday} {d.label}
+                    {d.kind === 'today' && ' (hoy)'}
+                  </td>
+                  <td className="num">{money(d.actual + d.pending, cur)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
+      <p className="tiny muted">
+        Estimación con lo que entró cada día de la semana en los últimos {f.historyDays} días. No tiene en cuenta festivos, promociones ni eventos.
+      </p>
+    </div>
   );
 }
 
